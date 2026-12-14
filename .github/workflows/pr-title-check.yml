@@ -3,10 +3,10 @@ name: PR Title Check
 # PRs are squash-merged and Release Please reads the PR title, so it has to be a Conventional Commit.
 # Only feat and fix show in the changelogs; the other types are allowed but hidden.
 
-# pull_request_target so PRs from forks (this repo is public) can still get the comment. It never checks
-# out the PR's code and only reads the title from the event payload.
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public repos by default since
+# 2026-12-02. Fork and Dependabot PRs get a read-only token here, so they get the check but not the comment.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, ready_for_review, synchronize]
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
             The subject "{subject}" in the PR title "{title}" starts with an uppercase character.
 
       - name: Comment on validation failure
-        if: failure()
+        if: failure() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         uses: actions/github-script@v9
         with:
           script: |
@@ -63,7 +63,7 @@ jobs:
             }
 
       - name: Remove the failure comment once the title passes
-        if: success()
+        if: success() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         uses: actions/github-script@v9
         with:
           script: |
