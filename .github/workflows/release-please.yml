@@ -20,6 +20,9 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          # A PAT, not GITHUB_TOKEN: PRs and pushes made with GITHUB_TOKEN don't trigger other workflows,
+          # so the release PRs never got the required check-title check and stayed blocked.
+          token: ${{ secrets.RELEASE_PAT }}
 
   # Publishes the VS Code extension to Open VSX via trusted publishing (OIDC, no token).
   # Register this repo + workflow file under Open VSX > Settings > Trusted Publishers.
